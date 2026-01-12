@@ -1,0 +1,46 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { JwtModule } from '@nestjs/jwt';
+
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
+import { BusModule } from './bus/bus.module';
+import { GpsModule } from './gps/gps.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { PrismaModule } from './prisma/prisma.module';
+import { RouteStopModule } from './route-stop/route-stop.module';
+import { RouteModule } from './route/route.module';
+import { ScheduleModule } from './schedule/schedule.module';
+import { StopModule } from './stop/stop.module';
+import { SubscriptionModule } from './subscription/subscription.module';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    JwtModule.registerAsync({
+      global: true,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.get('JWT_SECRET'),
+        signOptions: { expiresIn: '1h' },
+      }),
+    }),
+
+    PrismaModule,
+    AuthModule,
+    BusModule,
+    RouteModule,
+    ScheduleModule,
+    StopModule,
+    RouteStopModule,
+    GpsModule,
+    SubscriptionModule,
+    NotificationsModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
